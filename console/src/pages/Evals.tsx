@@ -1,12 +1,12 @@
 import { AlertTriangle } from 'lucide-react'
 import { CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { evalHistory, evalSuites } from '../data/mock'
-import { Card, PageHeader, tooltipStyle } from '../components/ui'
+import { Card, PageHeader, tooltipStyle, DataBadge } from '../components/ui'
 
 export default function Evals() {
   return (
     <>
-      <PageHeader title="Evals" subtitle="Golden-set scores per release. A drop below 0.85 blocks the deploy in CI." />
+      <PageHeader title="Evals" subtitle="Golden-set scores per release. A drop below 0.85 blocks the deploy in CI." badge={<DataBadge live={false} note="live in Phase 5" />} />
       <div className="mb-4 flex items-start gap-3 rounded-2xl border border-alert/30 bg-alert/10 p-4 text-sm">
         <AlertTriangle size={18} className="mt-0.5 shrink-0 text-alert" />
         <p><b>v22 regression caught:</b> citation accuracy fell to 0.79 after the chunk size changed. The deploy was blocked and v23 fixed it.</p>

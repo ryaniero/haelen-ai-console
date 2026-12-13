@@ -161,6 +161,15 @@ def _seed(store: Store) -> None:
     store.add_tenant("t3", "Saigon Freight Co.", "demo-saigon", 5, allowed=["gemini-flash", "gpt-mini"])
 
 
-_store = Store(os.getenv("GATEWAY_DB", "gateway.db"))
-_seed(_store)
+def make_store():
+    """Postgres/Supabase when DATABASE_URL is set, otherwise a local SQLite file."""
+    if url := os.getenv("DATABASE_URL"):
+        from .pg_store import PostgresStore
+        return PostgresStore(url)
+    return Store(os.getenv("GATEWAY_DB", "gateway.db"))
+
+
+_store = make_store()
+if os.getenv("SEED_DEMO_TENANTS", "1") == "1":
+    _seed(_store)
 app = create_app(_store, default_providers(), admin_key=os.getenv("ADMIN_KEY"))

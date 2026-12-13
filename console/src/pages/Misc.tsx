@@ -1,11 +1,11 @@
 import { Plug, Wrench } from 'lucide-react'
 import { integrations } from '../data/mock'
-import { PageHeader, Status } from '../components/ui'
+import { PageHeader, Status, DataBadge } from '../components/ui'
 
 export function Integrations() {
   return (
     <>
-      <PageHeader title="Integrations" subtitle="MCP servers, channels and data stores, each with the scopes it has been granted" />
+      <PageHeader title="Integrations" subtitle="MCP servers, channels and data stores, each with the scopes it has been granted" badge={<DataBadge live={false} note="live in Phase 4" />} />
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {integrations.map((i) => (
           <div key={i.name} className="glass-card p-5">

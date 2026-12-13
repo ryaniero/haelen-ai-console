@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Clock, X } from 'lucide-react'
 import { useState } from 'react'
 import { approvals as seed } from '../data/mock'
-import { Bar, PageHeader, usd } from '../components/ui'
+import { Bar, PageHeader, usd, DataBadge } from '../components/ui'
 
 export default function Approvals() {
   const [items, setItems] = useState(seed)
@@ -14,7 +14,7 @@ export default function Approvals() {
 
   return (
     <>
-      <PageHeader title="Approvals" subtitle="Agent actions held for a human because they crossed a policy threshold" />
+      <PageHeader title="Approvals" subtitle="Agent actions held for a human because they crossed a policy threshold" badge={<DataBadge live={false} note="live in Phase 4" />} />
       {items.length === 0 && <div className="glass-card p-10 text-center text-white/60">Queue clear. Nice.</div>}
       <div className="grid gap-4 md:grid-cols-2">
         <AnimatePresence>

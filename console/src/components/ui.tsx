@@ -2,11 +2,11 @@ import { motion } from 'framer-motion'
 import { ArrowDownRight, ArrowUpRight, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
+export function PageHeader({ title, subtitle, actions, badge }: { title: string; subtitle?: string; actions?: ReactNode; badge?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">{title}</h1>
+        <div className="flex flex-wrap items-center gap-3"><h1 className="text-2xl font-semibold tracking-tight md:text-3xl">{title}</h1>{badge}</div>
         {subtitle && <p className="mt-1 text-sm text-white/55">{subtitle}</p>}
       </div>
       {actions && <div className="flex gap-2">{actions}</div>}
@@ -95,8 +95,17 @@ export function Bar({ pct, tone }: { pct: number; tone?: string }) {
 }
 
 export const usd = (n: number, dp = 0) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp })
+// Per-call costs are often fractions of a cent; show enough digits to be non-zero.
+export const cost = (n: number) => (n > 0 && n < 0.01 ? usd(n, 4) : usd(n, 2))
+export const dur = (ms: number) => (ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)}s`)
 
 export const tooltipStyle = {
   contentStyle: { background: 'rgba(15,20,40,0.9)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: 12, color: '#fff' },
   labelStyle: { color: 'rgba(255,255,255,0.7)' },
+}
+
+export function DataBadge({ live, note }: { live: boolean; note?: string }) {
+  return live
+    ? <span className="pill bg-emerald-400/15 text-emerald-300">● Live from Supabase</span>
+    : <span className="pill bg-white/10 text-white/60" title={note}>Demo data{note ? ` · ${note}` : ''}</span>
 }
