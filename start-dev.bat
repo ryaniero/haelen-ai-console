@@ -4,7 +4,7 @@ rem Double-click this file. It opens two windows; close them to stop.
 setlocal
 cd /d "%~dp0"
 
-findstr /C:"[YOUR-DATABASE-PASSWORD]" gateway\.env >nul 2>&1
+findstr /R /C:"^DATABASE_URL=.*YOUR-DATABASE-PASSWORD" gateway\.env >nul 2>&1
 if %errorlevel%==0 (
   echo.
   echo  gateway\.env still has [YOUR-DATABASE-PASSWORD] in DATABASE_URL.
@@ -14,7 +14,7 @@ if %errorlevel%==0 (
   pause
   exit /b 1
 )
-findstr /C:"PASTE-ANON-KEY-HERE" console\.env.local >nul 2>&1
+findstr /R /C:"^VITE_SUPABASE_ANON_KEY=PASTE-ANON-KEY-HERE" console\.env.local >nul 2>&1
 if %errorlevel%==0 (
   echo.
   echo  console\.env.local still needs the anon key. Paste it, save, and run this again.
