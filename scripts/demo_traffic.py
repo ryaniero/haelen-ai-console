@@ -1,4 +1,4 @@
-"""Send realistic demo traffic through a running gateway so the console has data to show.
+r"""Send realistic demo traffic through a running gateway so the console has data to show.
 
 Usage (gateway must be running on :8000):
     gateway\.venv\Scripts\python scripts\demo_traffic.py
