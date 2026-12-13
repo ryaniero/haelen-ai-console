@@ -61,7 +61,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env            # optional: add ANTHROPIC_API_KEY / GEMINI_API_KEY
 pytest -q                       # 18 tests
-uvicorn app.main:app --reload   # http://localhost:8000/docs
+uvicorn app.main:app --reload --env-file .env   # http://localhost:8000/docs
 ```
 
 Try it:
@@ -81,6 +81,10 @@ cd console
 npm install
 npm run dev     # http://localhost:5173 (demo data until you add Supabase keys)
 ```
+
+## One-click start on Windows
+
+Double-click `start-dev.bat`. It checks both config files, sets up Python and Node packages on the first run, starts the gateway and the console in two windows, and opens the console in your browser.
 
 ## Connect Supabase (Phase 3)
 
