@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import hashlib
 import os
+import random
+import time
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -49,17 +51,30 @@ class Provider(Protocol):
     def complete(self, messages: list[dict], max_tokens: int) -> Completion: ...
 
 
-class MockProvider:
-    """Deterministic fake. `fail_times` lets tests simulate an outage."""
+# Simulated latency (seconds) per model for demos: (min, max). Only used when MOCK_REALISM=1.
+MOCK_LATENCY = {"claude-sonnet": (1.2, 3.0), "gemini-flash": (0.4, 1.2), "gpt-mini": (0.5, 1.4)}
 
-    def __init__(self, model: str, fail_times: int = 0):
+
+class MockProvider:
+    """Fake model. `fail_times` lets tests simulate an outage. For demos, `latency` adds a
+    random delay and `failure_rate` makes a share of calls fail, so traces look like real
+    traffic. Both default off, so tests stay fast and deterministic."""
+
+    def __init__(self, model: str, fail_times: int = 0, latency: tuple[float, float] | None = None,
+                 failure_rate: float = 0.0):
         self.model = model
         self.fail_times = fail_times
+        self.latency = latency
+        self.failure_rate = failure_rate
         self.calls = 0
 
     def complete(self, messages: list[dict], max_tokens: int) -> Completion:
         self.calls += 1
         if self.calls <= self.fail_times:
+            raise ProviderError(f"{self.model}: simulated 503")
+        if self.latency:
+            time.sleep(random.uniform(*self.latency))
+        if self.failure_rate and random.random() < self.failure_rate:
             raise ProviderError(f"{self.model}: simulated 503")
         prompt = "\n".join(m["content"] for m in messages)
         digest = hashlib.sha1(prompt.encode()).hexdigest()[:8]
@@ -122,7 +137,12 @@ class GeminiProvider:
 
 def default_providers() -> dict[str, Provider]:
     """Real providers where a key is set, mocks everywhere else."""
-    providers: dict[str, Provider] = {m: MockProvider(m) for m in PRICES}
+    realism = os.getenv("MOCK_REALISM") == "1"
+    providers: dict[str, Provider] = {
+        m: MockProvider(m, latency=MOCK_LATENCY[m] if realism else None,
+                        failure_rate=float(os.getenv("MOCK_FAILURE_RATE", "0.04")) if realism else 0.0)
+        for m in PRICES
+    }
     if key := os.getenv("ANTHROPIC_API_KEY"):
         providers["claude-sonnet"] = AnthropicProvider(key)
     if key := os.getenv("GEMINI_API_KEY"):

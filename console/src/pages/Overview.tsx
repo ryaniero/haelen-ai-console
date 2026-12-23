@@ -12,7 +12,17 @@ export default function Overview() {
   const sorted = traces.map((t) => t.ms).sort((a, b) => a - b)
   const p95 = sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))] : 0
   const failRate = traces.length ? traces.filter((t) => t.status === 'failed').length / traces.length : 0
-  const modelTotal = costByModel.reduce((s, m) => s + m.value, 0)
+  const MODEL_COLORS: Record<string, string> = { 'claude-sonnet': '#805cf4', 'gemini-flash': '#2dd4bf', 'gpt-mini': '#feb566' }
+  const NAMES: Record<string, string> = { 'claude-sonnet': 'Claude Sonnet', 'gemini-flash': 'Gemini Flash', 'gpt-mini': 'GPT mini' }
+  const modelMix = live
+    ? Object.entries(
+        traces.reduce<Record<string, number>>((acc, t) => {
+          if (t.workflow !== '—' && t.costUsd > 0) acc[t.workflow] = (acc[t.workflow] ?? 0) + t.costUsd
+          return acc
+        }, {}),
+      ).map(([m, v]) => ({ name: NAMES[m] ?? m, value: v, color: MODEL_COLORS[m] ?? '#fd426f' }))
+    : costByModel
+  const modelTotal = modelMix.reduce((s, m) => s + m.value, 0)
   const hour = new Date().getHours()
   const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
 
@@ -55,22 +65,22 @@ export default function Overview() {
           </div>
         </Card>
 
-        <Card title="Spend by model" subtitle="Routing mix this month" right={live ? <DataBadge live={false} note="Phase 3b" /> : undefined}>
+        <Card title="Spend by model" subtitle={live ? "Routing mix, last 14 days" : "Routing mix this month"}>
           <div className="relative h-44">
             <ResponsiveContainer>
               <PieChart>
-                <Pie data={costByModel} dataKey="value" innerRadius={52} outerRadius={75} paddingAngle={3} stroke="none">
-                  {costByModel.map((m) => <Cell key={m.name} fill={m.color} />)}
+                <Pie data={modelMix} dataKey="value" innerRadius={52} outerRadius={75} paddingAngle={3} stroke="none">
+                  {modelMix.map((m) => <Cell key={m.name} fill={m.color} />)}
                 </Pie>
-                <Tooltip {...tooltipStyle} formatter={(v) => usd(Number(v))} />
+                <Tooltip {...tooltipStyle} formatter={(v) => cost(Number(v))} />
               </PieChart>
             </ResponsiveContainer>
             <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
-              <div><p className="text-xl font-bold">{usd(modelTotal)}</p><p className="text-[11px] text-white/50">this month</p></div>
+              <div><p className="text-xl font-bold">{modelTotal < 10 ? cost(modelTotal) : usd(modelTotal)}</p><p className="text-[11px] text-white/50">{live ? "14 days" : "this month"}</p></div>
             </div>
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-            {costByModel.map((m) => (
+            {modelMix.map((m) => (
               <div key={m.name} className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full" style={{ background: m.color }} />
                 <span className="text-white/65">{m.name}</span>

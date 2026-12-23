@@ -1,8 +1,20 @@
 # Haelen AI Console
 
+[![CI](https://github.com/ryaniero/haelen-ai-console/actions/workflows/ci.yml/badge.svg)](https://github.com/ryaniero/haelen-ai-console/actions/workflows/ci.yml)
+
 An operations console for multi-tenant AI agents: traffic, cost, latency, human approvals, run traces, eval scores and integration health, all in one place.
 
 > **Status: Phase 3 of 6.** The gateway writes to Postgres/Supabase, tenant isolation is enforced by row-level security, and the console signs users in and shows live traffic, clients and traces. Approvals, Evals and Integrations still show demo data until Phases 4 and 5. 41 tests run in CI against real Postgres. All tenants, figures and traces are synthetic demo data, not client results.
+
+![Overview: live traffic, spend, p95 latency and failure rate across three client tenants](docs/screenshots/overview.jpg)
+
+<details>
+<summary>Traces: every gateway call with model, attempts, tokens, latency and cost</summary>
+
+![Traces page](docs/screenshots/traces.jpg)
+</details>
+
+*The screenshots show 240 requests sent through the real gateway by `scripts/demo_traffic.py`, with mock models simulating latency and a 4% failure rate (`MOCK_REALISM=1`). Timestamps were spread over 14 days for the charts. Prompts are short synthetic questions, which is why total spend is cents.*
 
 ## Repo layout
 
@@ -71,6 +83,8 @@ curl -X POST localhost:8000/v1/chat \
   -H 'X-API-Key: demo-kopi' -H 'content-type: application/json' \
   -d '{"messages":[{"role":"user","content":"My number is +65 9123 4567, can you deliver Sunday?"}]}'
 ```
+
+To make demo traffic look like real traffic, start the gateway with `MOCK_REALISM=1`: the mock models then add realistic latency and fail about 4% of calls (`MOCK_FAILURE_RATE`), so fallbacks and failures show up in the traces.
 
 The phone number arrives at the model as `[PHONE]`, the response names the model it routed to and why, and a trace row records tokens, cost and latency. Send the same question again and it comes back from the cache at zero cost.
 
