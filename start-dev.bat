@@ -4,10 +4,10 @@ rem Double-click this file. It opens two windows; close them to stop.
 setlocal
 cd /d "%~dp0"
 
-findstr /R /C:"^DATABASE_URL=.*YOUR-DATABASE-PASSWORD" gateway\.env >nul 2>&1
+findstr /R "^DATABASE_URL=.*YOUR-DATABASE-PASSWORD ^DATABASE_URL=.*PASTE-NEW-PASSWORD-HERE" gateway\.env >nul 2>&1
 if %errorlevel%==0 (
   echo.
-  echo  gateway\.env still has [YOUR-DATABASE-PASSWORD] in DATABASE_URL.
+  echo  gateway\.env still has a password placeholder in DATABASE_URL.
   echo  Open gateway\.env in Notepad, paste your Supabase database password there, save, and run this again.
   echo.
   start notepad gateway\.env
